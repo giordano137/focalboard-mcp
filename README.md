@@ -36,6 +36,19 @@ actually show them), image attachments returned as real MCP image content, an in
 Covers boards, cards, comments, checklists, and image attachments — enough for day-to-day project planning. It does
 not cover board/template creation, member management, or sharing/permissions; PRs welcome if you need those.
 
+## Compatibility
+
+Targets standalone Focalboard (Personal Server / Team Edition) using its normal `/api/v2` username+password login.
+Two deployment modes reject that login entirely (confirmed in `server/api/auth.go`) and won't work with this server:
+
+- **Mattermost plugin mode** — Focalboard running as a Boards plugin inside Mattermost authenticates through
+  Mattermost instead; the standalone login endpoint is disabled.
+- **Single-user mode** — instances configured with a fixed `FOCALBOARD_SINGLE_USER_TOKEN` also reject username/
+  password login.
+
+If your instance runs one of those, `pnpm smoke` will fail fast with a clear error instead of doing anything
+destructive.
+
 ## Tools
 
 | Tool | Description |
@@ -53,6 +66,35 @@ not cover board/template creation, member management, or sharing/permissions; PR
 | `add_comment` | Add a comment to a card |
 | `add_checklist_item` | Add a checklist item to a card |
 | `set_checklist_item` | Check/uncheck a checklist item |
+
+## Usage
+
+Once registered, there's nothing to invoke manually — just talk to your MCP client and it picks the right tools.
+A few examples of what that looks like:
+
+> "What boards do I have on Focalboard?"
+
+Calls `list_teams` (skipped automatically if you only have one team), then `list_boards`.
+
+> "Show me everything that isn't Done on the Kaizen board"
+
+Calls `get_board` to see the `Status` property's valid options, then `list_cards` and filters by the resolved
+`Status` value — no need to know Focalboard's internal property/option ids.
+
+> "Create a card 'Fix login bug' with Status Todo and Priority High"
+
+Calls `create_cards` with `properties: {"Status": "Todo", "Priority": "High"}` — plain names and labels, matched
+case-insensitively. A typo like `"Statuss"` or `"Todoo"` comes back with a "did you mean" suggestion instead of a
+bare error.
+
+> "What's in the 'Redesign' card, including any screenshots?"
+
+Calls `get_card`, which returns properties, body text, comments, and checklist items as JSON, plus any attached
+images inline as actual image content the model can see — not just a filename.
+
+> "Mark 'write tests' as done on that card and add a comment that it's ready for review"
+
+Calls `set_checklist_item` and `add_comment`.
 
 ## Setup
 
