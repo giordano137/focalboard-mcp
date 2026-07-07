@@ -67,7 +67,78 @@ destructive.
 | `add_checklist_item` | Add a checklist item to a card |
 | `set_checklist_item` | Check/uncheck a checklist item |
 
-## Usage
+## Getting Started
+
+This isn't published to npm (yet) — you clone and build it locally, point it at your Focalboard instance, and
+register it with your MCP client. Requires Node.js >= 20.
+
+### 1. Clone and build
+
+```bash
+git clone https://github.com/giordano137/focalboard-mcp.git
+cd focalboard-mcp
+pnpm install
+pnpm build
+```
+
+This produces `dist/index.js`, the actual server your MCP client will run.
+
+### 2. Configure credentials
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` with your instance's details:
+
+```bash
+FOCALBOARD_HOST=https://your-focalboard-instance.example
+FOCALBOARD_USERNAME=your-username
+FOCALBOARD_PASSWORD=your-password
+```
+
+`.env` is gitignored — it never gets committed. The server authenticates via Focalboard's session login
+(`POST /api/v2/login`) and re-authenticates automatically if the session expires; see [Security](#security) for why
+credentials belong in this file and not on the command line.
+
+Sanity-check the connection before registering anything (read-only, touches nothing):
+
+```bash
+pnpm smoke
+```
+
+### 3. Register with your MCP client
+
+**Claude Code**, registered once, available in every session (`-s user`) — not tied to this repo's directory:
+
+```bash
+claude mcp add focalboard -s user -- \
+  node --env-file=/absolute/path/to/focalboard-mcp/.env /absolute/path/to/focalboard-mcp/dist/index.js
+```
+
+New registrations need a fresh Claude Code session to be picked up — an already-running session won't see it.
+
+**Claude Desktop** (or any other MCP client that reads a `mcpServers` JSON config): add this to
+`claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "focalboard": {
+      "command": "node",
+      "args": [
+        "--env-file=/absolute/path/to/focalboard-mcp/.env",
+        "/absolute/path/to/focalboard-mcp/dist/index.js"
+      ]
+    }
+  }
+}
+```
+
+Then restart the client. Either way: use `--env-file` pointing at your `.env`, not `-e`/`--env` flags with the
+credentials inline — those end up in plaintext in the client's own config file and shell history.
+
+### 4. Use it
 
 Once registered, there's nothing to invoke manually — just talk to your MCP client and it picks the right tools.
 A few examples of what that looks like:
@@ -95,40 +166,6 @@ images inline as actual image content the model can see — not just a filename.
 > "Mark 'write tests' as done on that card and add a comment that it's ready for review"
 
 Calls `set_checklist_item` and `add_comment`.
-
-## Setup
-
-Requires Node.js >= 20.
-
-```bash
-pnpm install
-pnpm build
-```
-
-Configure credentials via environment variables (see `.env.example`):
-
-```bash
-FOCALBOARD_HOST=https://your-focalboard-instance.example
-FOCALBOARD_USERNAME=your-username
-FOCALBOARD_PASSWORD=your-password
-```
-
-The server authenticates via Focalboard's session login (`POST /api/v2/login`) and re-authenticates automatically
-if the session expires. See [Security](#security) for credential handling notes.
-
-### Register with an MCP client
-
-Prefer pointing the command at your `.env` file over passing credentials as `-e`/`--env` flags — those end up in
-plaintext in the client's own config file and shell history.
-
-```bash
-pnpm build
-claude mcp add focalboard -s user -- \
-  node --env-file=/absolute/path/to/focalboard-mcp/.env /absolute/path/to/focalboard-mcp/dist/index.js
-```
-
-`-s user` makes it available in every Claude Code session, not just this repo. New MCP server registrations need a
-fresh session to be picked up — an already-running session won't see it.
 
 ## Development
 
