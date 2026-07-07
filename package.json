@@ -2,7 +2,13 @@
   "name": "focalboard-mcp",
   "version": "0.1.0",
   "description": "MCP server for Focalboard - manage boards and cards from Claude and other MCP clients",
-  "keywords": ["mcp", "model-context-protocol", "focalboard", "claude", "project-management"],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "focalboard",
+    "claude",
+    "project-management"
+  ],
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.33.0",
@@ -13,7 +19,7 @@
   "bugs": "https://github.com/giordano137/focalboard-mcp/issues",
   "homepage": "https://github.com/giordano137/focalboard-mcp#readme",
   "bin": {
-    "focalboard-mcp": "./dist/index.js"
+    "focalboard-mcp": "dist/index.js"
   },
   "files": [
     "dist"
