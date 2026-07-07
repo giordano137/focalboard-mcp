@@ -3,9 +3,9 @@
 [![CI](https://github.com/giordano137/focalboard-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/giordano137/focalboard-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-An [MCP](https://modelcontextprotocol.io) server for [Focalboard](https://www.focalboard.com/), the self-hosted
-Trello/Notion/Asana alternative. Lets an MCP client (Claude Code, Claude Desktop, etc.) read and manage boards and
-cards on a self-hosted Focalboard instance.
+An [MCP](https://modelcontextprotocol.io) server for [Focalboard](https://github.com/mattermost-community/focalboard),
+the self-hosted Trello/Notion/Asana alternative. Lets an MCP client (Claude Code, Claude Desktop, etc.) read and
+manage boards and cards on a self-hosted Focalboard instance.
 
 Property values are matched by human-readable name and label (e.g. `"Status": "Done"`), not by Focalboard's
 internal property/option ids, so the model doesn't need to know your board's schema up front. Unknown property/option
